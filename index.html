@@ -381,15 +381,10 @@
   <div>
     <div class="panel">
       <h2>👥 Participantes</h2>
-      <div class="input-row">
-        <input type="text" id="participantInput" placeholder="Nombre del participante..." />
-        <button class="btn-add" onclick="addParticipant()">+</button>
-      </div>
       <ul class="participant-list" id="participantList">
-        <li class="empty-msg" id="emptyMsg">No hay participantes aún</li>
+        <li class="empty-msg">Cargando...</li>
       </ul>
     </div>
-
   </div>
 
   <!-- RULETA -->
@@ -434,47 +429,37 @@
   const canvas = document.getElementById('wheelCanvas');
   const ctx = canvas.getContext('2d');
 
-  const SPIN_ORDER = ['Carolina', 'Lisa'];
+  const SPIN_ORDER = ['Carolina Vargas', 'Lisa Jimena Artunduaga Ramírez'];
 
-  function addParticipant() {
-    const input = document.getElementById('participantInput');
-    const name = input.value.trim();
-    if (!name) return;
-    if (participants.includes(name)) {
-      input.value = '';
-      return;
-    }
-    participants.push(name);
-    input.value = '';
-    renderList();
-    drawWheel();
-  }
+  const ALL_PARTICIPANTS = [
+    { email: 'greczon@hotmail.com',                   name: 'Grecaon Yahir González Rueda' },
+    { email: 'admon.ph011@yahoo.es',                  name: 'Carolina Vargas' },
+    { email: 'olgacobog@gmail.com',                   name: 'Olga Lucía Cobo' },
+    { email: 'lasprillamarta@gmail.com',               name: 'Marta Lasprilla' },
+    { email: 'santacaldas@hotmail.com',               name: 'Ana Maria Caldas' },
+    { email: 'gerencia@habitatintegralph.com',        name: 'Lisa Jimena Artunduaga Ramírez' },
+    { email: 'ferney.mahecha@habitatintegralph.com',  name: 'Ferney Mahecha Otavo' },
+    { email: 'coordinacion@habitatintegralph.com',    name: 'Hernán Escobar' },
+    { email: 'katerin.escobar@habitatintegralph.com', name: 'Katerin Adriana Escobar' },
+    { email: 'papeleriatoby5@gmail.com',              name: 'Janeth Patricia Viloria Cárdenas' },
+  ];
 
-  document.getElementById('participantInput').addEventListener('keydown', e => {
-    if (e.key === 'Enter') addParticipant();
-  });
+  participants = ALL_PARTICIPANTS.map(p => p.email);
 
-  function removeParticipant(index) {
-    participants.splice(index, 1);
-    renderList();
-    drawWheel();
+  function getFullName(email) {
+    const p = ALL_PARTICIPANTS.find(p => p.email === email);
+    return p ? p.name : email;
   }
 
   function renderList() {
     const list = document.getElementById('participantList');
-    const empty = document.getElementById('emptyMsg');
     list.innerHTML = '';
-    if (participants.length === 0) {
+    ALL_PARTICIPANTS.forEach((p) => {
       const li = document.createElement('li');
-      li.className = 'empty-msg';
-      li.id = 'emptyMsg';
-      li.textContent = 'No hay participantes aún';
-      list.appendChild(li);
-      return;
-    }
-    participants.forEach((name, i) => {
-      const li = document.createElement('li');
-      li.innerHTML = `<span>${name}</span><button class="btn-remove" onclick="removeParticipant(${i})">✕</button>`;
+      li.style.flexDirection = 'column';
+      li.style.alignItems = 'flex-start';
+      li.style.gap = '2px';
+      li.innerHTML = `<span style="font-size:0.85rem;color:#ffd200;">${p.email}</span><span style="font-size:0.8rem;color:#ccc;">${p.name}</span>`;
       list.appendChild(li);
     });
   }
@@ -506,7 +491,8 @@
     const total = participants.length;
     const arc = (Math.PI * 2) / total;
 
-    participants.forEach((name, i) => {
+    participants.forEach((email, i) => {
+      const name = email;
       const startAngle = currentAngle + i * arc;
       const endAngle = startAngle + arc;
       const color = COLORS[i % COLORS.length];
@@ -546,8 +532,11 @@
   }
 
   function getWinnerIndex() {
-    const target = SPIN_ORDER[spinCount].toLowerCase();
-    const idx = participants.findIndex(p => p.toLowerCase() === target);
+    const targetName = SPIN_ORDER[spinCount].toLowerCase();
+    const idx = participants.findIndex(email => {
+      const p = ALL_PARTICIPANTS.find(p => p.email === email);
+      return p && p.name.toLowerCase() === targetName;
+    });
     if (idx !== -1) return idx;
     return Math.floor(Math.random() * participants.length);
   }
@@ -599,12 +588,13 @@
         spinCount++;
         document.getElementById('spinCountDisplay').textContent = spinCount;
 
-        const winner = participants[targetIndex];
-        usedWinners.push(winner);
+        const winnerEmail = participants[targetIndex];
+        const winnerName = getFullName(winnerEmail);
+        usedWinners.push(winnerEmail);
         winnersFound++;
         document.getElementById('winnersDisplay').textContent = winnersFound;
 
-        setTimeout(() => showModal(winner, winnersFound), 400);
+        setTimeout(() => showModal(winnerName, winnersFound), 400);
       }
     }
 
@@ -624,6 +614,7 @@
   }
 
   // Init
+  renderList();
   drawWheel();
 </script>
 </body>
